@@ -2,7 +2,6 @@
 
 from typing import Dict, Any
 from pathlib import Path
-from scanner.vulnerability_patterns import VulnerabilityType
 from scanner.project_detector import ProjectDetector, ProjectType
 
 

@@ -19,8 +19,8 @@ from utils.file_utils import load_json_file
               help='Path to source code directory')
 @click.option('--output', '-o', default='report.json', type=click.Path(),
               help='Output report file path')
-@click.option('--ai-provider', default='openai', type=click.Choice(['openai', 'anthropic', 'gemini']),
-              help='AI provider to use')
+@click.option('--ai-provider', default='gemini', type=click.Choice(['gemini', 'openai', 'anthropic']),
+              help='AI provider to use (default: gemini)')
 def main(findings, source_path, output, ai_provider):
     """AI-assisted vulnerability validation for SAST findings."""
     try:

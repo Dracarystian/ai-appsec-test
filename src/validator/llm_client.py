@@ -51,7 +51,7 @@ class LLMClient:
             
             elif self.provider == "gemini":
                 model = genai.GenerativeModel(self.model)
-                # Add JSON formatting instruction for Gemini
+                # Add JSON formatting instruction (Avoid emojis or extra text)
                 json_prompt = prompt + "\n\nIMPORTANT: Respond ONLY with valid JSON. Do not include any text before or after the JSON object."
                 response = model.generate_content(json_prompt)
                 return {"content": response.text}

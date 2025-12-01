@@ -14,7 +14,7 @@ class Config:
         self.openai_api_key = os.getenv('OPENAI_API_KEY')
         self.anthropic_api_key = os.getenv('ANTHROPIC_API_KEY')
         self.gemini_api_key = os.getenv('GEMINI_API_KEY')
-        self.ai_provider = os.getenv('AI_PROVIDER', 'openai')
+        self.ai_provider = os.getenv('AI_PROVIDER', 'gemini')
         
         # Model Configuration
         self.openai_model = os.getenv('OPENAI_MODEL', 'gpt-4')
