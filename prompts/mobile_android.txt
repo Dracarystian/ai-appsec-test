@@ -1,0 +1,36 @@
+ANDROID MOBILE CONTEXT:
+This is an Android mobile application with Java/Kotlin code.
+
+SPECIFIC VULNERABILITY PATTERNS TO CONSIDER:
+- Intent vulnerabilities: Implicit intents, intent injection, exported components
+- Data storage: SharedPreferences, SQLite, external storage misuse
+- Network security: HTTP usage, certificate pinning bypass, insecure TLS
+- WebView vulnerabilities: JavaScript enabled, file access, URL validation
+- Cryptographic issues: Weak algorithms, hardcoded keys, improper IV usage
+- Permission misuse: Dangerous permissions, privilege escalation
+
+ANDROID-SPECIFIC CONSIDERATIONS:
+- Activity/Service/Receiver security configurations
+- Manifest file security settings (exported, permissions)
+- Content Provider data exposure
+- Broadcast receiver vulnerabilities
+- Deep link handling and validation
+
+MOBILE-SPECIFIC SECURITY PATTERNS:
+- Root/jailbreak detection bypass
+- Anti-tampering mechanism weaknesses
+- Insecure inter-app communication
+- Biometric authentication bypass
+- Local authentication vulnerabilities
+
+SEVERITY FACTORS FOR ANDROID APPS:
+- Device compromise potential
+- Personal data exposure risks
+- Enterprise security implications
+- App store security requirements
+- Platform-specific attack vectors
+
+ANDROID FRAMEWORK CONSIDERATIONS:
+- API level compatibility and security features
+- Runtime permission model usage
+- Security provider updates and compatibility

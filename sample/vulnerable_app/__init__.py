@@ -1,0 +1,1 @@
+"""Sample vulnerable Python web application for testing."""

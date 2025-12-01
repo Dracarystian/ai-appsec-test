@@ -1,0 +1,70 @@
+{
+  "metadata": {
+    "description": "Expected validation results for test findings",
+    "total_findings": 10,
+    "expected_true_positives": 8,
+    "expected_false_positives": 2
+  },
+  "expected_results": [
+    {
+      "finding_id": "SQLI_001",
+      "expected_vulnerable": true,
+      "expected_severity": "high",
+      "rationale": "Direct string concatenation in SQL query with user input"
+    },
+    {
+      "finding_id": "SSRF_001", 
+      "expected_vulnerable": true,
+      "expected_severity": "medium",
+      "rationale": "Unvalidated HTTP request to user-controlled URL"
+    },
+    {
+      "finding_id": "CMDI_001",
+      "expected_vulnerable": true,
+      "expected_severity": "critical", 
+      "rationale": "Direct OS command execution with user input"
+    },
+    {
+      "finding_id": "SQLI_002",
+      "expected_vulnerable": true,
+      "expected_severity": "high",
+      "rationale": "String formatting in SQL query"
+    },
+    {
+      "finding_id": "SQLI_003", 
+      "expected_vulnerable": true,
+      "expected_severity": "high",
+      "rationale": "String concatenation in SQL query"
+    },
+    {
+      "finding_id": "SQLI_004",
+      "expected_vulnerable": false,
+      "expected_severity": "info",
+      "rationale": "Parameterized query is safe - false positive"
+    },
+    {
+      "finding_id": "SSRF_002",
+      "expected_vulnerable": true,
+      "expected_severity": "medium", 
+      "rationale": "Unvalidated HTTP request"
+    },
+    {
+      "finding_id": "SSRF_003",
+      "expected_vulnerable": true,
+      "expected_severity": "medium",
+      "rationale": "Unvalidated urllib request"
+    },
+    {
+      "finding_id": "CMDI_002",
+      "expected_vulnerable": true,
+      "expected_severity": "high",
+      "rationale": "OS system call with user input"
+    },
+    {
+      "finding_id": "CMDI_003",
+      "expected_vulnerable": true, 
+      "expected_severity": "critical",
+      "rationale": "Subprocess with shell=True and user input"
+    }
+  ]
+}

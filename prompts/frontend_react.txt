@@ -1,0 +1,30 @@
+REACT FRONTEND CONTEXT:
+This is a React frontend application with client-side JavaScript/TypeScript.
+
+SPECIFIC VULNERABILITY PATTERNS TO CONSIDER:
+- XSS: dangerouslySetInnerHTML, unescaped user input in JSX
+- Client-side injection: eval(), Function constructor, innerHTML
+- Insecure data handling: localStorage with sensitive data, unvalidated props
+- CSRF: Missing CSRF tokens, insecure API calls
+- Prototype pollution: Object manipulation, unsafe merging
+- Dependency vulnerabilities: npm packages, outdated libraries
+
+REACT-SPECIFIC CONSIDERATIONS:
+- Component prop validation and sanitization
+- State management security (Redux, Context)
+- Router security and parameter handling
+- Hook usage with user input (useEffect, useState)
+
+JAVASCRIPT-SPECIFIC SECURITY PATTERNS:
+- DOM manipulation: document.write(), element.innerHTML
+- Dynamic code execution: eval(), setTimeout with strings
+- Regex vulnerabilities: ReDoS patterns
+- Postmessage handling: window.postMessage validation
+
+SEVERITY FACTORS FOR REACT FRONTENDS:
+- Client-side data exposure risks
+- Browser security model bypass potential
+- User session hijacking possibilities
+- Cross-origin communication vulnerabilities
+
+NOTE: Many traditional backend vulnerabilities (SQL injection, SSRF) are not directly applicable to frontend code unless there's server-side rendering or API proxy functionality.

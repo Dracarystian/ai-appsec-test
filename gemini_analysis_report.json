@@ -1,0 +1,600 @@
+{
+  "metadata": {
+    "generated_at": "2025-11-28T20:42:30.918666",
+    "tool": "ai-appsec-triage",
+    "version": "0.1.0",
+    "total_findings": 10
+  },
+  "summary": {
+    "total_findings": 10,
+    "true_positives": 8,
+    "false_positives": 2,
+    "false_positive_rate": 20.0,
+    "severity_distribution": {
+      "critical": 8,
+      "info": 2
+    }
+  },
+  "findings": [
+    {
+      "finding_id": "SQLI_001",
+      "original_finding": {
+        "id": "SQLI_001",
+        "type": "sql_injection",
+        "file": "vulnerable_app/app.py",
+        "line": 16,
+        "description": "SQL query constructed using string concatenation with user input",
+        "severity": "high",
+        "confidence": 0.9
+      },
+      "verification_status": "completed",
+      "is_vulnerable": true,
+      "confidence": 1.0,
+      "reasoning": "The code demonstrates a classic SQL Injection vulnerability. User input obtained from `request.args.get('q', '')` on line 14 is directly embedded into an SQL query string using an f-string on line 17: `sql = f\"SELECT * FROM users WHERE name LIKE '%{query}%'\"`. This `sql` string is then executed by `cursor.execute(sql)` on line 21. There is no sanitization, escaping, or parameterization applied to the user-controlled `query` variable before it's used in the SQL statement. An attacker can inject arbitrary SQL commands by crafting a malicious `q` parameter.",
+      "severity_score": 9,
+      "exploitability": "high",
+      "impact": "critical",
+      "code_context": {
+        "file_path": "C:\\Users\\david\\Documents\\ai-appsec-triage\\sample\\vulnerable_app\\app.py",
+        "target_line": 16,
+        "context": {
+          "before": [
+            "@app.route('/search')\n",
+            "def search_users():\n",
+            "    \"\"\"Vulnerable to SQL Injection.\"\"\"\n",
+            "    query = request.args.get('q', '')\n",
+            "    \n"
+          ],
+          "target": "    # VULNERABLE: Direct string concatenation\n",
+          "after": [
+            "    sql = f\"SELECT * FROM users WHERE name LIKE '%{query}%'\"\n",
+            "    \n",
+            "    conn = sqlite3.connect('users.db')\n",
+            "    cursor = conn.cursor()\n",
+            "    cursor.execute(sql)  # Line 16 - SQL Injection vulnerability\n"
+          ]
+        },
+        "line_numbers": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ]
+      },
+      "severity": {
+        "severity_level": "critical",
+        "priority_score": 96.0,
+        "rationale": "AI Severity: 9/10, Exploitability: high, Impact: critical, Confidence: 1.00"
+      }
+    },
+    {
+      "finding_id": "SSRF_001",
+      "original_finding": {
+        "id": "SSRF_001",
+        "type": "ssrf",
+        "file": "vulnerable_app/app.py",
+        "line": 27,
+        "description": "HTTP request made to user-controlled URL without validation",
+        "severity": "medium",
+        "confidence": 0.8
+      },
+      "verification_status": "completed",
+      "is_vulnerable": true,
+      "confidence": 1.0,
+      "reasoning": "The code defines a Flask route `/fetch_url` (line 27) which retrieves a 'url' parameter directly from the request arguments using `request.args.get('url', '')` (line 30). The explicit comment `# VULNERABLE: No URL validation` on line 32, combined with the route's name `fetch_url` and the vulnerability description, strongly indicates that this user-controlled URL will be used by the server to make an outbound HTTP request without proper validation or sanitization. This allows an attacker to control the destination of the server's request, which is the definition of Server-Side Request Forgery (SSRF). While the exact call to `requests.get()` or `urllib.request.urlopen()` is not shown in the provided snippet, the context makes the presence of an SSRF vulnerability unequivocally clear.",
+      "severity_score": 9,
+      "exploitability": "high",
+      "impact": "critical",
+      "code_context": {
+        "file_path": "C:\\Users\\david\\Documents\\ai-appsec-triage\\sample\\vulnerable_app\\app.py",
+        "target_line": 27,
+        "context": {
+          "before": [
+            "    results = cursor.fetchall()\n",
+            "    conn.close()\n",
+            "    \n",
+            "    return jsonify(results)\n",
+            "\n"
+          ],
+          "target": "@app.route('/fetch_url')\n",
+          "after": [
+            "def fetch_url():\n",
+            "    \"\"\"Vulnerable to SSRF.\"\"\"\n",
+            "    url = request.args.get('url', '')\n",
+            "    \n",
+            "    # VULNERABLE: No URL validation\n"
+          ]
+        },
+        "line_numbers": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ]
+      },
+      "severity": {
+        "severity_level": "critical",
+        "priority_score": 96.0,
+        "rationale": "AI Severity: 9/10, Exploitability: high, Impact: critical, Confidence: 1.00"
+      }
+    },
+    {
+      "finding_id": "CMDI_001",
+      "original_finding": {
+        "id": "CMDI_001",
+        "type": "command_injection",
+        "file": "vulnerable_app/app.py",
+        "line": 36,
+        "description": "OS command executed with user-controlled input",
+        "severity": "critical",
+        "confidence": 0.95
+      },
+      "verification_status": "completed",
+      "is_vulnerable": false,
+      "confidence": 1.0,
+      "reasoning": "The vulnerability report identifies a command_injection vulnerability on Line 36 of `vulnerable_app/app.py`. However, Line 36 in the provided code snippet is an empty line (whitespace). There is no executable code on this line, nor any function call (such as `os.system`, `subprocess.run`, `eval`, `exec`, etc.) that could lead to OS command execution with user-controlled input.\n\nWhile the subsequent code block (starting at Line 37 with `@app.route('/execute')`) is explicitly labeled as 'Vulnerable to Command Injection' and retrieves user input (`cmd = request.args.get('cmd', '')`), the actual command execution sink (the dangerous function call) is not present on Line 36 or within the provided snippet for the `/execute` route. Therefore, the report's pinpointing of Line 36 as the location of a command injection vulnerability is a False Positive.",
+      "severity_score": 1,
+      "exploitability": "low",
+      "impact": "low",
+      "code_context": {
+        "file_path": "C:\\Users\\david\\Documents\\ai-appsec-triage\\sample\\vulnerable_app\\app.py",
+        "target_line": 36,
+        "context": {
+          "before": [
+            "    \n",
+            "    # VULNERABLE: No URL validation\n",
+            "    response = requests.get(url)  # Line 27 - SSRF vulnerability\n",
+            "    \n",
+            "    return response.text\n"
+          ],
+          "target": "\n",
+          "after": [
+            "@app.route('/execute')\n",
+            "def execute_command():\n",
+            "    \"\"\"Vulnerable to Command Injection.\"\"\"\n",
+            "    cmd = request.args.get('cmd', '')\n",
+            "    \n"
+          ]
+        },
+        "line_numbers": [
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41
+        ]
+      },
+      "severity": {
+        "severity_level": "info",
+        "priority_score": 0,
+        "rationale": "Not a real vulnerability"
+      }
+    },
+    {
+      "finding_id": "SQLI_002",
+      "original_finding": {
+        "id": "SQLI_002",
+        "type": "sql_injection",
+        "file": "vulnerable_app/database.py",
+        "line": 14,
+        "description": "SQL query uses string formatting with user input",
+        "severity": "high",
+        "confidence": 0.85
+      },
+      "verification_status": "completed",
+      "is_vulnerable": true,
+      "confidence": 1.0,
+      "reasoning": "The application is vulnerable to SQL injection. At `vulnerable_app/database.py:16`, the line `query = \"SELECT * FROM users WHERE id = %s\" % user_id` directly incorporates the `user_id` variable into the SQL query string using Python's `%` string formatting operator. This method does not sanitize or escape user-provided input. If `user_id` originates from an untrusted source (e.g., a URL parameter, form data, or JSON request body), an attacker can craft a malicious string (e.g., `'1 OR 1=1 --'` or `'1; DROP TABLE users; --'`) to alter the query's intent, leading to unauthorized data access, modification, or deletion.",
+      "severity_score": 9,
+      "exploitability": "high",
+      "impact": "critical",
+      "code_context": {
+        "file_path": "C:\\Users\\david\\Documents\\ai-appsec-triage\\sample\\vulnerable_app\\database.py",
+        "target_line": 14,
+        "context": {
+          "before": [
+            "    \n",
+            "    def get_user_by_id(self, user_id):\n",
+            "        \"\"\"Vulnerable SQL query with string formatting.\"\"\"\n",
+            "        conn = sqlite3.connect(self.db_path)\n",
+            "        cursor = conn.cursor()\n"
+          ],
+          "target": "        \n",
+          "after": [
+            "        # VULNERABLE: String formatting in SQL\n",
+            "        query = \"SELECT * FROM users WHERE id = %s\" % user_id  # Line 14 - SQL Injection\n",
+            "        cursor.execute(query)\n",
+            "        \n",
+            "        result = cursor.fetchone()\n"
+          ]
+        },
+        "line_numbers": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "severity": {
+        "severity_level": "critical",
+        "priority_score": 96.0,
+        "rationale": "AI Severity: 9/10, Exploitability: high, Impact: critical, Confidence: 1.00"
+      }
+    },
+    {
+      "finding_id": "SQLI_003",
+      "original_finding": {
+        "id": "SQLI_003",
+        "type": "sql_injection",
+        "file": "vulnerable_app/database.py",
+        "line": 26,
+        "description": "SQL query constructed with string concatenation",
+        "severity": "high",
+        "confidence": 0.9
+      },
+      "verification_status": "completed",
+      "is_vulnerable": true,
+      "confidence": 1.0,
+      "reasoning": "The code at Line 29, `sql = \"SELECT * FROM users WHERE name = '\" + search_term + \"'\"`, constructs an SQL query using direct string concatenation of the `search_term` input. This input is then passed directly to `cursor.execute(sql)` at Line 30 without any sanitization, escaping, or parameterization. This is a classic example of a SQL Injection vulnerability.\n\nAn attacker can inject malicious SQL code by crafting the `search_term` input. For example, if `search_term` is `admin' OR '1'='1`, the resulting query would be `SELECT * FROM users WHERE name = 'admin' OR '1'='1'`, which would bypass authentication by returning all users. If `search_term` is `victim'; DROP TABLE users; --`, it could lead to data loss by dropping the `users` table (assuming the database allows multiple statements and the user has privileges).",
+      "severity_score": 10,
+      "exploitability": "high",
+      "impact": "critical",
+      "code_context": {
+        "file_path": "C:\\Users\\david\\Documents\\ai-appsec-triage\\sample\\vulnerable_app\\database.py",
+        "target_line": 26,
+        "context": {
+          "before": [
+            "        return result\n",
+            "    \n",
+            "    def search_users(self, search_term):\n",
+            "        \"\"\"Another vulnerable SQL query.\"\"\"\n",
+            "        conn = sqlite3.connect(self.db_path)\n"
+          ],
+          "target": "        cursor = conn.cursor()\n",
+          "after": [
+            "        \n",
+            "        # VULNERABLE: Direct concatenation\n",
+            "        sql = \"SELECT * FROM users WHERE name = '\" + search_term + \"'\"  # Line 26 - SQL Injection\n",
+            "        cursor.execute(sql)\n",
+            "        \n"
+          ]
+        },
+        "line_numbers": [
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ]
+      },
+      "severity": {
+        "severity_level": "critical",
+        "priority_score": 100.0,
+        "rationale": "AI Severity: 10/10, Exploitability: high, Impact: critical, Confidence: 1.00"
+      }
+    },
+    {
+      "finding_id": "SQLI_004",
+      "original_finding": {
+        "id": "SQLI_004",
+        "type": "sql_injection",
+        "file": "vulnerable_app/database.py",
+        "line": 38,
+        "description": "Potential SQL injection in parameterized query",
+        "severity": "low",
+        "confidence": 0.3
+      },
+      "verification_status": "completed",
+      "is_vulnerable": false,
+      "confidence": 1.0,
+      "reasoning": "The vulnerability report flags line 38 (`conn = sqlite3.connect(self.db_path)`), which is responsible solely for establishing a database connection. This line does not process any user input into a SQL query and thus cannot be vulnerable to SQL injection.\n\nThe actual SQL query execution occurs at line 42: `cursor.execute(\"SELECT * FROM users WHERE id = ?\", (user_id,))`.\nThis query uses a standard parameterized approach (`?` as a placeholder) and passes the `user_id` as a separate argument in a tuple. This method correctly separates the SQL code from user-supplied data, preventing SQL injection by ensuring the database driver properly escapes or sanitizes the input before incorporating it into the query. The code explicitly notes this as 'SAFE: Parameterized query'. Therefore, this is a clear false positive.",
+      "severity_score": 0,
+      "exploitability": "none",
+      "impact": "none",
+      "code_context": {
+        "file_path": "C:\\Users\\david\\Documents\\ai-appsec-triage\\sample\\vulnerable_app\\database.py",
+        "target_line": 38,
+        "context": {
+          "before": [
+            "        conn.close()\n",
+            "        return results\n",
+            "    \n",
+            "    def safe_get_user(self, user_id):\n",
+            "        \"\"\"Safe parameterized query (should not be flagged).\"\"\"\n"
+          ],
+          "target": "        conn = sqlite3.connect(self.db_path)\n",
+          "after": [
+            "        cursor = conn.cursor()\n",
+            "        \n",
+            "        # SAFE: Parameterized query\n",
+            "        cursor.execute(\"SELECT * FROM users WHERE id = ?\", (user_id,))  # Line 38 - Safe\n",
+            "        \n"
+          ]
+        },
+        "line_numbers": [
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43
+        ]
+      },
+      "severity": {
+        "severity_level": "info",
+        "priority_score": 0,
+        "rationale": "Not a real vulnerability"
+      }
+    },
+    {
+      "finding_id": "SSRF_002",
+      "original_finding": {
+        "id": "SSRF_002",
+        "type": "ssrf",
+        "file": "vulnerable_app/api.py",
+        "line": 11,
+        "description": "HTTP request to user-provided URL",
+        "severity": "medium",
+        "confidence": 0.75
+      },
+      "verification_status": "completed",
+      "is_vulnerable": true,
+      "confidence": 1.0,
+      "reasoning": "The code is unequivocally vulnerable to Server-Side Request Forgery (SSRF). The `target_url` is directly taken from user-controlled JSON input (`request.json.get('url', '')` on line 9). This unsanitized and unvalidated URL is then used to initiate an HTTP GET request via `requests.get(target_url, timeout=10)` on line 12. There is no mechanism to whitelist allowed domains, validate the URL scheme, or prevent requests to internal IP addresses or cloud metadata endpoints. The comment on line 11 explicitly highlights the missing validation.",
+      "severity_score": 9,
+      "exploitability": "high",
+      "impact": "critical",
+      "code_context": {
+        "file_path": "C:\\Users\\david\\Documents\\ai-appsec-triage\\sample\\vulnerable_app\\api.py",
+        "target_line": 11,
+        "context": {
+          "before": [
+            "\n",
+            "def fetch_external_data():\n",
+            "    \"\"\"Vulnerable to SSRF attacks.\"\"\"\n",
+            "    target_url = request.json.get('url', '')\n",
+            "    \n"
+          ],
+          "target": "    # VULNERABLE: No URL validation or whitelist\n",
+          "after": [
+            "    response = requests.get(target_url, timeout=10)  # Line 11 - SSRF vulnerability\n",
+            "    \n",
+            "    return response.json()\n",
+            "\n",
+            "def download_file():\n"
+          ]
+        },
+        "line_numbers": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      "severity": {
+        "severity_level": "critical",
+        "priority_score": 96.0,
+        "rationale": "AI Severity: 9/10, Exploitability: high, Impact: critical, Confidence: 1.00"
+      }
+    },
+    {
+      "finding_id": "SSRF_003",
+      "original_finding": {
+        "id": "SSRF_003",
+        "type": "ssrf",
+        "file": "vulnerable_app/api.py",
+        "line": 19,
+        "description": "URL opened without validation using urllib",
+        "severity": "medium",
+        "confidence": 0.8
+      },
+      "verification_status": "completed",
+      "is_vulnerable": true,
+      "confidence": 1.0,
+      "reasoning": "The code at line 19 retrieves the 'file_url' parameter directly from user input via `request.args.get('file_url', '')`. Subsequently, at line 21, this user-controlled `file_url` is passed directly to `urllib.request.urlopen()` without any validation, sanitization, or whitelisting. This allows an attacker to force the backend server to make requests to arbitrary URLs, including internal network resources, local files (using `file:///` scheme), or cloud metadata endpoints.",
+      "severity_score": 9,
+      "exploitability": "high",
+      "impact": "critical",
+      "code_context": {
+        "file_path": "C:\\Users\\david\\Documents\\ai-appsec-triage\\sample\\vulnerable_app\\api.py",
+        "target_line": 19,
+        "context": {
+          "before": [
+            "    return response.json()\n",
+            "\n",
+            "def download_file():\n",
+            "    \"\"\"Another SSRF vulnerability.\"\"\"\n",
+            "    file_url = request.args.get('file_url', '')\n"
+          ],
+          "target": "    \n",
+          "after": [
+            "    # VULNERABLE: Direct URL access\n",
+            "    with urllib.request.urlopen(file_url) as response:  # Line 19 - SSRF vulnerability\n",
+            "        content = response.read()\n",
+            "    \n",
+            "    return content\n"
+          ]
+        },
+        "line_numbers": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ]
+      },
+      "severity": {
+        "severity_level": "critical",
+        "priority_score": 96.0,
+        "rationale": "AI Severity: 9/10, Exploitability: high, Impact: critical, Confidence: 1.00"
+      }
+    },
+    {
+      "finding_id": "CMDI_002",
+      "original_finding": {
+        "id": "CMDI_002",
+        "type": "command_injection",
+        "file": "vulnerable_app/utils.py",
+        "line": 10,
+        "description": "OS system call with user input",
+        "severity": "high",
+        "confidence": 0.9
+      },
+      "verification_status": "completed",
+      "is_vulnerable": true,
+      "confidence": 1.0,
+      "reasoning": "The `os.system()` function is used to execute a shell command. The `filename` variable, which the vulnerability description explicitly states is 'user input' and the code comment confirms 'Direct command execution with user input', is directly concatenated into the command string (`f\"cat {filename}\"`) without any sanitization, escaping, or validation. This is a classic command injection pattern. An attacker can inject shell metacharacters (e.g., `;`, `|`, `&&`, `$(cmd)`) into the `filename` value to execute arbitrary commands on the server. For example, if `filename` is provided as `'example.txt; ls -la /'`, the executed command becomes `cat example.txt; ls -la /`, leading to arbitrary command execution.",
+      "severity_score": 10,
+      "exploitability": "high",
+      "impact": "critical",
+      "code_context": {
+        "file_path": "C:\\Users\\david\\Documents\\ai-appsec-triage\\sample\\vulnerable_app\\utils.py",
+        "target_line": 10,
+        "context": {
+          "before": [
+            "import shlex\n",
+            "from flask import request\n",
+            "\n",
+            "def process_file(filename):\n",
+            "    \"\"\"Vulnerable to command injection.\"\"\"\n"
+          ],
+          "target": "    # VULNERABLE: Direct command execution with user input\n",
+          "after": [
+            "    os.system(f\"cat {filename}\")  # Line 10 - Command Injection vulnerability\n",
+            "\n",
+            "def backup_database():\n",
+            "    \"\"\"Another command injection vulnerability.\"\"\"\n",
+            "    backup_name = request.args.get('backup_name', 'backup')\n"
+          ]
+        },
+        "line_numbers": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      "severity": {
+        "severity_level": "critical",
+        "priority_score": 100.0,
+        "rationale": "AI Severity: 10/10, Exploitability: high, Impact: critical, Confidence: 1.00"
+      }
+    },
+    {
+      "finding_id": "CMDI_003",
+      "original_finding": {
+        "id": "CMDI_003",
+        "type": "command_injection",
+        "file": "vulnerable_app/utils.py",
+        "line": 16,
+        "description": "Subprocess call with shell=True and user input",
+        "severity": "critical",
+        "confidence": 0.95
+      },
+      "verification_status": "completed",
+      "is_vulnerable": true,
+      "confidence": 1.0,
+      "reasoning": "The code at `vulnerable_app/utils.py` line 18 (which is part of the context for line 16) directly constructs a shell command using an f-string: `f\"mysqldump database > {backup_name}.sql\"`. The `backup_name` variable is retrieved directly from user-controlled input via `request.args.get('backup_name', 'backup')` on line 15. This command is then executed using `subprocess.call` with `shell=True`. The `shell=True` argument instructs Python to execute the command string through the system's shell, making it susceptible to shell metacharacters. An attacker can inject arbitrary shell commands by providing a specially crafted `backup_name` value (e.g., `backup_name=mybackup; rm -rf /`). This is a clear instance of command injection.",
+      "severity_score": 9,
+      "exploitability": "high",
+      "impact": "critical",
+      "code_context": {
+        "file_path": "C:\\Users\\david\\Documents\\ai-appsec-triage\\sample\\vulnerable_app\\utils.py",
+        "target_line": 16,
+        "context": {
+          "before": [
+            "    os.system(f\"cat {filename}\")  # Line 10 - Command Injection vulnerability\n",
+            "\n",
+            "def backup_database():\n",
+            "    \"\"\"Another command injection vulnerability.\"\"\"\n",
+            "    backup_name = request.args.get('backup_name', 'backup')\n"
+          ],
+          "target": "    \n",
+          "after": [
+            "    # VULNERABLE: Shell injection through subprocess\n",
+            "    subprocess.call(f\"mysqldump database > {backup_name}.sql\", shell=True)  # Line 16 - Command Injection\n",
+            "\n",
+            "def convert_file():\n",
+            "    \"\"\"Command injection in file conversion.\"\"\"\n"
+          ]
+        },
+        "line_numbers": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ]
+      },
+      "severity": {
+        "severity_level": "critical",
+        "priority_score": 96.0,
+        "rationale": "AI Severity: 9/10, Exploitability: high, Impact: critical, Confidence: 1.00"
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+PYTHON BACKEND CONTEXT:
+This is a Python web application using frameworks like Flask, Django, or FastAPI.
+
+SPECIFIC VULNERABILITY PATTERNS TO CONSIDER:
+- SQL Injection: Look for raw SQL queries, ORM misuse, dynamic query construction
+- SSRF: Check requests.get(), urllib calls, file operations with user input
+- Command Injection: os.system(), subprocess calls, eval/exec usage
+- Path Traversal: File operations with user-controlled paths
+- Deserialization: pickle.loads(), yaml.load() with user input
+- Template Injection: Jinja2, Django templates with user input
+
+FRAMEWORK-SPECIFIC CONSIDERATIONS:
+- Django: Check for raw() queries, extra() usage, custom SQL
+- Flask: Examine request.args/form usage, session handling
+- FastAPI: Look at dependency injection, request validation bypasses
+
+PYTHON-SPECIFIC SECURITY PATTERNS:
+- String formatting in queries: .format(), f-strings, % formatting
+- Import vulnerabilities: __import__(), importlib with user input
+- Code execution: eval(), exec(), compile() functions
+
+SEVERITY FACTORS FOR PYTHON BACKENDS:
+- Database access patterns and ORM usage
+- Authentication/authorization bypass potential
+- Server-side template injection impact
+- File system access and path traversal risks

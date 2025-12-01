@@ -1,0 +1,26 @@
+JAVA BACKEND CONTEXT:
+This is a Java web application using frameworks like Spring Boot, Jakarta EE, or Struts.
+
+SPECIFIC VULNERABILITY PATTERNS TO CONSIDER:
+- SQL Injection: JDBC PreparedStatement misuse, JPA native queries, MyBatis
+- SSRF: HttpClient, URLConnection, RestTemplate usage
+- Command Injection: Runtime.exec(), ProcessBuilder with user input
+- XXE: XML parsing with external entities enabled
+- Deserialization: ObjectInputStream, JSON libraries, RMI
+- LDAP Injection: Directory service queries with user input
+
+FRAMEWORK-SPECIFIC CONSIDERATIONS:
+- Spring: @RequestParam, @PathVariable validation, SpEL injection
+- Jakarta EE: Servlet parameter handling, EJB security
+- Hibernate: HQL injection, Criteria API misuse
+
+JAVA-SPECIFIC SECURITY PATTERNS:
+- Reflection API misuse: Class.forName(), Method.invoke()
+- File operations: FileInputStream, Path traversal
+- Logging injection: Log4j, SLF4J with user input
+
+SEVERITY FACTORS FOR JAVA BACKENDS:
+- Enterprise application impact
+- Database connection pooling effects
+- JVM-level security implications
+- Classpath manipulation risks

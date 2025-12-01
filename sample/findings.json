@@ -1,0 +1,92 @@
+[
+  {
+    "id": "SQLI_001",
+    "type": "sql_injection",
+    "file": "vulnerable_app/app.py",
+    "line": 16,
+    "description": "SQL query constructed using string concatenation with user input",
+    "severity": "high",
+    "confidence": 0.9
+  },
+  {
+    "id": "SSRF_001", 
+    "type": "ssrf",
+    "file": "vulnerable_app/app.py",
+    "line": 27,
+    "description": "HTTP request made to user-controlled URL without validation",
+    "severity": "medium",
+    "confidence": 0.8
+  },
+  {
+    "id": "CMDI_001",
+    "type": "command_injection", 
+    "file": "vulnerable_app/app.py",
+    "line": 36,
+    "description": "OS command executed with user-controlled input",
+    "severity": "critical",
+    "confidence": 0.95
+  },
+  {
+    "id": "SQLI_002",
+    "type": "sql_injection",
+    "file": "vulnerable_app/database.py", 
+    "line": 14,
+    "description": "SQL query uses string formatting with user input",
+    "severity": "high",
+    "confidence": 0.85
+  },
+  {
+    "id": "SQLI_003",
+    "type": "sql_injection",
+    "file": "vulnerable_app/database.py",
+    "line": 26, 
+    "description": "SQL query constructed with string concatenation",
+    "severity": "high",
+    "confidence": 0.9
+  },
+  {
+    "id": "SQLI_004",
+    "type": "sql_injection",
+    "file": "vulnerable_app/database.py",
+    "line": 38,
+    "description": "Potential SQL injection in parameterized query",
+    "severity": "low",
+    "confidence": 0.3
+  },
+  {
+    "id": "SSRF_002",
+    "type": "ssrf", 
+    "file": "vulnerable_app/api.py",
+    "line": 11,
+    "description": "HTTP request to user-provided URL",
+    "severity": "medium",
+    "confidence": 0.75
+  },
+  {
+    "id": "SSRF_003",
+    "type": "ssrf",
+    "file": "vulnerable_app/api.py",
+    "line": 19,
+    "description": "URL opened without validation using urllib",
+    "severity": "medium", 
+    "confidence": 0.8
+  },
+  {
+    "id": "CMDI_002",
+    "type": "command_injection",
+    "file": "vulnerable_app/utils.py",
+    "line": 10,
+    "description": "OS system call with user input",
+    "severity": "high",
+    "confidence": 0.9
+  },
+  {
+    "id": "CMDI_003", 
+    "type": "command_injection",
+    "file": "vulnerable_app/utils.py",
+    "line": 16,
+    "description": "Subprocess call with shell=True and user input",
+    "severity": "critical",
+    "confidence": 0.95
+  }
+]
